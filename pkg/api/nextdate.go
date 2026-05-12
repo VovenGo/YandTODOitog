@@ -14,14 +14,21 @@ const DateFormat = "20060102"
 const maxSearchDays = 366 * 5
 
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "метод запроса не поддерживается", http.StatusMethodNotAllowed)
+		return
+	}
+
 	now, err := parseNow(r.FormValue("now"))
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(err.Error()))
 		return
 	}
 
 	next, err := NextDate(now, r.FormValue("date"), r.FormValue("repeat"))
 	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(err.Error()))
 		return
 	}

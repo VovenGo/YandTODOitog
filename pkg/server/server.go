@@ -2,23 +2,16 @@ package server
 
 import (
 	"net/http"
-	"os"
 
 	"YandTODO/pkg/api"
 )
 
 const (
-	defaultPort = "7540"
-	webDir      = "web"
+	webDir = "web"
 )
 
-func Run() error {
-	port := os.Getenv("TODO_PORT")
-	if port == "" {
-		port = defaultPort
-	}
-
-	api.Init()
+func Run(port string, password string) error {
+	api.Init(password)
 	http.Handle("/", http.FileServer(http.Dir(webDir)))
 
 	return http.ListenAndServe(":"+port, nil)

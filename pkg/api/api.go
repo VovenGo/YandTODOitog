@@ -2,7 +2,10 @@ package api
 
 import "net/http"
 
-func Init() {
+var password string
+
+func Init(pass string) {
+	password = pass
 	http.HandleFunc("/api/signin", signinHandler)
 	http.HandleFunc("/api/nextdate", nextDateHandler)
 	http.HandleFunc("/api/task", auth(taskHandler))

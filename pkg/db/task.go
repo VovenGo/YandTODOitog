@@ -2,8 +2,13 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
 	"time"
+)
+
+const (
+	defaultTaskLimit = 50
+	dateFormat       = "20060102"
+	searchDateFormat = "02.01.2006"
 )
 
 type Task struct {
@@ -45,7 +50,7 @@ func UpdateTask(task *Task) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("задача для обновления не найдена")
+		return sql.ErrNoRows
 	}
 
 	return nil
@@ -62,7 +67,7 @@ func DeleteTask(id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("задача не найдена")
+		return sql.ErrNoRows
 	}
 
 	return nil
@@ -79,7 +84,7 @@ func UpdateDate(next string, id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("задача не найдена")
+		return sql.ErrNoRows
 	}
 
 	return nil
@@ -87,16 +92,16 @@ func UpdateDate(next string, id string) error {
 
 func Tasks(limit int, search string) ([]*Task, error) {
 	if limit <= 0 {
-		limit = 50
+		limit = defaultTaskLimit
 	}
 
 	query := `SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date LIMIT ?`
 	args := []any{limit}
 
 	if search != "" {
-		if date, err := time.Parse("02.01.2006", search); err == nil {
+		if date, err := time.Parse(searchDateFormat, search); err == nil {
 			query = `SELECT id, date, title, comment, repeat FROM scheduler WHERE date = ? ORDER BY date LIMIT ?`
-			args = []any{date.Format("20060102"), limit}
+			args = []any{date.Format(dateFormat), limit}
 		} else {
 			query = `SELECT id, date, title, comment, repeat FROM scheduler WHERE title LIKE ? OR comment LIKE ? ORDER BY date LIMIT ?`
 			pattern := "%" + search + "%"

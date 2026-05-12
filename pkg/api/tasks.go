@@ -14,15 +14,15 @@ type tasksResp struct {
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeJSON(w, map[string]string{"error": "метод запроса не поддерживается"})
+		writeError(w, http.StatusMethodNotAllowed, "метод запроса не поддерживается")
 		return
 	}
 
 	tasks, err := db.Tasks(taskListLimit, r.FormValue("search"))
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
-	writeJSON(w, tasksResp{Tasks: tasks})
+	writeJSON(w, http.StatusOK, tasksResp{Tasks: tasks})
 }
